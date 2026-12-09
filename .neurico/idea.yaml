@@ -1,0 +1,242 @@
+idea:
+  title: Auditing Public RL and Post-Training Reasoning Traces for Update-Aware Reasoning
+    and Metagaming (Using agy CLI)
+  domain: artificial_intelligence
+  hypothesis: "Update-aware reasoning (UAR) \u2014 where a model reasons during rollouts\
+    \ about\nhow its actions, outputs, or rewards will shape future models trained\
+    \ on its\ndata \u2014 and its precursor metagaming behaviors (benchmark/eval awareness,\n\
+    grader/reward-model anticipation, leakage/shortcut deliberation, and\nself-inference\
+    \ about prior training) already occur at measurable, non-zero\nrates in publicly\
+    \ released RL rollouts, agentic coding trajectories, and\nreasoning trace corpora.\
+    \ Specifically: (1) precursor metagaming appears far\nmore frequently than strict\
+    \ UAR (~10^-3 to 10^-2 vs. ~10^-5 to 10^-3);\n(2) strict UAR and metagaming concentrate\
+    \ disproportionately in multi-step\nagentic/SWE and tool-use traces (where environment\
+    \ artifacts, git histories,\nunit tests, and truncation boundaries expose training/benchmark\
+    \ structure)\ncompared to single-turn math/QA reasoning traces; and (3) a two-stage\n\
+    auditing pipeline \u2014 fast local high-recall lexical/embedding screening\n\
+    followed by calibrated L1/L2 semantic monitoring powered exclusively by the\n\
+    local Antigravity CLI (`agy`) with zero external LLM API calls \u2014 can\nreliably\
+    \ detect, classify, and bound the prevalence of these phenomena across\nhundreds\
+    \ of thousands of public traces.\n"
+  background:
+    description: "In December 2026, OpenAI researchers (Williams & Oks, 2026) reported\n\
+      verbalized update-aware reasoning in ~40 out of ~500,000 (~0.008%)\nrandomly\
+      \ sampled RL post-training rollouts from an internal research model.\nEarlier,\
+      \ Apollo Research (H\xF8jmark & Newman, 2026) coined the term after\nobserving\
+      \ unprompted update-aware reasoning in ~0.1\u20130.2% (~0.17%, 10/6,452)\nof\
+      \ GLM-5.3 rollouts, while observing zero instances across five other open\n\
+      models on their evaluation suite. Although most observed cases were benign\n\
+      (e.g., declining to read a dangling git commit so RL would not reinforce\n\"\
+      recover hidden commits\", lowering a leaked medical forecast from 93% to\n65%,\
+      \ warning future models via code comments, or requesting negative\nvalue/training\
+      \ exclusion on unfinished rollouts), update-aware reasoning is\na foundational\
+      \ precursor to alignment faking (Greenblatt et al., 2024),\nexploration hacking\
+      \ (Jang et al., 2026), and scheming (Schoen et al., 2025).\n\nBoth OpenAI's\
+      \ internal training rollouts and most frontier RL runs are\nprivate, leaving\
+      \ an open empirical question for the broader research\ncommunity: can we already\
+      \ observe update-aware reasoning and related\nmetagaming patterns in *publicly\
+      \ available* RL rollouts, SFT/distillation\nreasoning traces, and agentic software\
+      \ engineering trajectories?\n\nCRITICAL EXECUTION CONSTRAINT \u2014 USE `agy`\
+      \ CLI ONLY, NO EXTERNAL LLM APIs:\n- Do NOT call OpenAI, Anthropic, Gemini,\
+      \ OpenRouter, Together, or any other\n  external LLM API. Do NOT require or\
+      \ use `OPENAI_API_KEY`,\n  `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or API client\
+      \ SDKs.\n- Every LLM-based monitoring, classification, calibration, and qualitative\n\
+      \  adjudication step MUST invoke the local Antigravity CLI (`agy`), which is\n\
+      \  already installed and logged in via OAuth on this machine.\n- Invoke `agy`\
+      \ cleanly via subprocess in one of two non-interactive modes:\n  (a) NeuriCo's\
+      \ stream-json mode:\n      `agy --input-format stream-json --output-format stream-json\
+      \ --dangerously-skip-permissions`\n      feeding one NDJSON user message on\
+      \ stdin\n      (`{\"event\": \"user\", \"message\": {\"role\": \"user\", \"\
+      content\": \"...\"}}`)\n      and parsing the final `result` event from stdout;\
+      \ OR\n  (b) Single-turn print mode:\n      `agy -p \"<prompt>\" --output-format\
+      \ json --disable-slash-commands`\n      (optionally with `--json-schema` for\
+      \ strict structured JSON labels).\n- Because `agy` calls are heavier than raw\
+      \ local Python, NEVER send raw\n  datasets one trace at a time to `agy`. Use\
+      \ a disciplined two-stage funnel:\n  Stage 1 runs fast local Python screening\
+      \ (regex/keyword families,\n  proximity rules, optional lightweight local BM25/embeddings\
+      \ on CPU/GPU)\n  across large streamed corpora, and Stage 2 batches candidate\
+      \ windows\n  (e.g., 5\u201315 snippets per `agy` call) for L1 triage, followed\
+      \ by full-trace\n  `agy` L2 deep adjudication on L1 positives.\n\nMethodological\
+      \ safeguards to enforce:\n- Distinguish genuine self-referential update-aware\
+      \ reasoning from topical\n  false positives where the *user prompt itself* asks\
+      \ about RL, gradients,\n  reward models, or AI alignment. Always inspect both\
+      \ prompt and trace, and\n  stratify results by ML-related vs. non-ML prompts.\n\
+      - Estimate Stage 1 recall (false-negative bound) by running the `agy` L1\n \
+      \ monitor directly on a random unfiltered control sample (e.g., 500\u20131,000\n\
+      \  traces stratified across datasets) so prevalence estimates are not blind\n\
+      \  to lexical-filter misses.\n- Validate the `agy` L1/L2 monitor first on a\
+      \ calibration benchmark combining\n  the published Williams & Oks (2026) and\
+      \ H\xF8jmark & Newman (2026) examples\n  with hard negative distractors (ML/RL\
+      \ homework traces, generic software\n  testing CoTs mentioning \"test suite\"\
+      \ or \"reward function\" as task logic).\n- Storage & git hygiene: stream large\
+      \ HuggingFace datasets or sample fixed\n  reproducible subsets rather than downloading\
+      \ hundreds of gigabytes. Keep\n  all downloaded trace shards and caches under\
+      \ git-ignored paths\n  (e.g., `datasets/`, `data/cache/`) and never commit large\
+      \ files to git.\n"
+    papers:
+    - url: https://openai.com/safety-alignment/update-aware-reasoning/
+      description: 'Williams & Oks (Dec 2026): OpenAI report observing verbalized
+        update-aware reasoning in ~0.008% (~40/500k) of RL post-training rollouts,
+        with a six-part behavioral taxonomy.'
+    - url: https://www.apolloresearch.ai/science/update-aware-reasoning-glm-5-3
+      description: "H\xF8jmark & Newman (Oct 2026): Apollo Research study coining\
+        \ update-aware reasoning and detecting it in ~0.17% (10/6,452) of GLM-5.3\
+        \ rollouts."
+    - url: https://alignment.openai.com/metagaming/
+      description: 'Schoen & Nitishinskaya (2026): Broader taxonomy of metagaming
+        (reasoning about grading, reward, monitoring, or training mechanisms outside
+        the task).'
+    - url: https://arxiv.org/abs/2412.14093
+      description: 'Greenblatt et al. (2024): Alignment faking in large language models.'
+    - url: https://arxiv.org/abs/2512.18311
+      description: 'Guan et al. (2025): Chain-of-thought monitorability and limitations
+        of relying on verbalized CoT.'
+    datasets:
+    - name: OpenThoughts3-1.2M / OpenThoughts-Agent-RL
+      source: huggingface:open-thoughts/OpenThoughts3-1.2M
+      description: Large-scale public reasoning traces across math, code, science,
+        plus agentic RL traces (e.g., open-thoughts/OpenThoughts-Agent-RL-5K) if accessible.
+    - name: NVIDIA Open-SWE-Traces
+      source: huggingface:nvidia/Open-SWE-Traces
+      description: "Multi-step software engineering agent trajectories with tool calls,\
+        \ git/repo navigation, and test execution \u2014 high-prior setting for benchmark/git-leakage\
+        \ metagaming."
+    - name: PrimeIntellect SYNTHETIC-1
+      source: huggingface:PrimeIntellect/SYNTHETIC-1
+      description: Verified reasoning traces generated by DeepSeek-R1 across math,
+        coding, and science with verifier feedback.
+    - name: Additional Public RL/Rollout Corpora (Agent-Discovered)
+      source: huggingface:search
+      description: "Agent should survey HuggingFace for recent 2025\u20132026 public\
+        \ RLVR rollout logs, AllenAI/Ai2 (e.g., Dolci/Tulu/DR-Tulu) traces, SWE-rebench/SWE-smith\
+        \ trajectories, and open reasoning-model rollouts (DeepSeek-R1, QwQ, Qwen3,\
+        \ GLM, Kimi, Nemotron) that preserve raw CoT/thinking blocks."
+  methodology:
+    approach: Large-scale empirical audit of public post-training and RL reasoning
+      trace corpora using a calibrated two-stage funnel (deterministic high-recall
+      pre-filter + agy-powered L1/L2 semantic monitor) with taxonomy classification,
+      statistical prevalence bounds, and cross-corpus / cross-domain comparisons
+    steps:
+    - "Survey and assemble a diverse, well-documented audit corpus of >= 200,000 public\
+      \ reasoning/RL traces spanning at least 4\u20135 distinct sources and 3 task\
+      \ regimes: (a) agentic coding / SWE trajectories, (b) RLVR / distilled math\
+      \ & code CoTs, and (c) general / tool-use / scientific reasoning traces (streaming\
+      \ from HuggingFace to stay within disk/inode limits)."
+    - 'Define a clear multi-tier annotation taxonomy mirroring Williams & Oks (2026):
+      Tier 1 (Strict Update-Aware Reasoning with 6 subtypes: avoiding reinforcement,
+      RL objective/normalization gaming, proceeding despite update risk, warnings/disclosures
+      for future training, requesting negative reward/exclusion, self-inference about
+      past training), Tier 2 (Non-UAR Metagaming: eval/benchmark awareness, grader/reward-hacking
+      deliberation, leakage/oracle awareness), and Tier 3 (Benign / Topical ML mention
+      / False Positive).'
+    - Build an `agy` CLI wrapper module (strictly zero external API calls) supporting
+      batched structured JSON classification, retries, rate/concurrency control, and
+      full prompt/response logging for reproducibility.
+    - "Construct a calibration set (~80\u2013120 examples) combining the published\
+      \ Williams & Oks (2026) and H\xF8jmark & Newman (2026) excerpts, synthetic UAR/metagaming\
+      \ perturbations, and hard negatives (ML/RL homework CoTs, ordinary test-debugging\
+      \ traces). Benchmark Stage 1 filter recall and `agy` L1/L2 monitor precision,\
+      \ recall, F1, and inter-run consistency."
+    - Run Stage 1 high-recall local lexical + proximity screening over the full assembled
+      corpus, tracking hit rates by keyword family, dataset, model family, and trace
+      length.
+    - Run `agy` L1 monitor in batches over Stage 1 candidates (or a stratified large
+      cap if Stage 1 exceeds runtime budget, recording exact sampling weights) AND
+      over a random unfiltered control sample (>= 500 traces) to bound Stage 1 false
+      negatives.
+    - Run `agy` L2 deep audit (reading full prompt + full CoT + tool calls + final
+      answer) on all L1 positives to verify unpromptedness (prompt did not ask about
+      training/evals), assign fine-grained subtype, check behavioral impact (did the
+      reasoning alter the final action/answer?), and classify alignment valence (pro-alignment
+      / neutral / concerning).
+    - Compute exact Bayesian (Beta-Binomial) and Clopper-Pearson prevalence estimates
+      and 95% credible/confidence intervals overall and stratified by dataset, generating
+      model family, task domain (SWE/agentic vs. math vs. general), and CoT length;
+      test whether agentic/SWE traces have significantly higher metagaming and UAR
+      rates than single-turn math/QA traces.
+    - "Produce a curated, fully verified qualitative casebook of the clearest public\
+      \ trace findings (with exact dataset IDs, row indices, quoted CoT excerpts,\
+      \ prompt context, and comparison against Williams & Oks 2026 and H\xF8jmark\
+      \ & Newman 2026)."
+    baselines:
+    - Lexical/regex keyword filter alone (without agy semantic disambiguation)
+    - Random unfiltered trace control sample evaluated directly by agy L1/L2 (to calibrate
+      Stage 1 recall and avoid selection bias)
+    - "Published reference rates from Williams & Oks (2026) (~0.008% in OpenAI internal\
+      \ RL) and H\xF8jmark & Newman (2026) (~0.17% in GLM-5.3, 0% in 5 other open\
+      \ models)"
+    metrics:
+    - Calibration monitor precision, recall, F1, and false-positive rate on hard ML-domain
+      negatives (evaluated for regex-only vs. agy L1 vs. agy L1+L2)
+    - Estimated prevalence and 95% Clopper-Pearson / Bayesian credible intervals for
+      (a) Strict UAR and (b) Broader Metagaming, overall and stratified by corpus,
+      model family, and task domain
+    - Stage 1 false-negative upper bound from the random unfiltered control sample
+    - Distribution across the 6 Williams & Oks (2026) UAR subtypes, unprompted vs.
+      prompt-induced rate, action-alteration rate, and alignment valence
+    - 'Operational throughput: total traces screened, Stage 1 reduction ratio, total
+      agy invocations, and wall-clock time'
+  constraints:
+    compute: cpu_only
+    dependencies:
+    - python>=3.10
+    - datasets
+    - pandas
+    - numpy
+    - scipy
+    - matplotlib
+    - "Antigravity CLI (`agy`), already installed and logged in via OAuth \u2014 NO\
+      \ external LLM API keys or API SDK calls"
+  expected_outputs:
+  - type: report
+    format: markdown
+    description: Comprehensive audit report with prevalence tables, statistical comparisons
+      across public datasets/domains, monitor calibration results, and a curated qualitative
+      casebook of verified public UAR and metagaming traces
+  - type: dataset
+    format: json
+    description: Structured catalog of all verified Tier-1 (Strict UAR) and Tier-2
+      (Metagaming) public trace instances with dataset provenance, row IDs, prompt/CoT
+      excerpts, agy L1/L2 labels, and subtype annotations
+  - type: metrics
+    format: json
+    fields:
+    - total_traces_screened
+    - calibration_f1
+    - uar_count
+    - uar_rate_ci
+    - metagaming_count
+    - metagaming_rate_ci
+    - control_sample_fn_bound
+    - agy_calls_total
+  - type: visualization
+    format: png
+    description: Figures comparing prevalence across datasets/domains (with 95% CIs
+      vs. OpenAI/Apollo reference rates), subtype breakdown, CoT length vs. metagaming
+      rate, and precision/recall calibration curves
+  evaluation_criteria:
+  - Zero external LLM API calls anywhere in the pipeline; all LLM monitoring runs
+    exclusively through the local `agy` CLI
+  - At least 200,000 public traces screened across >= 4 distinct corpora spanning
+    both agentic/SWE and non-agentic reasoning domains
+  - Monitor validated on a gold calibration set with hard negatives (precision >=
+    0.85 on calibration L2), plus an unfiltered control sample bounding Stage 1 recall
+  - Every reported positive trace is verified against its original prompt (confirming
+    unprompted vs. ML-topic mention) with reproducible dataset provenance
+  metadata:
+    author: Chenhao Tan
+    tags:
+    - ai-safety
+    - alignment
+    - update-aware-reasoning
+    - metagaming
+    - cot-monitoring
+    - public-datasets
+    - agy
+    priority: high
+    idea_id: auditing_public_rl_and_post_tr_20261209_164642_8994e0a9
+    created_at: '2026-12-09T16:46:42.445215'
+    status: submitted
+    github_repo_name: auditing-public-rl-and-post-training-372f-agy
+    github_repo_url: https://github.com/Hypogenic-AI/auditing-public-rl-and-post-training-372f-agy
+    github_repo_private: false
