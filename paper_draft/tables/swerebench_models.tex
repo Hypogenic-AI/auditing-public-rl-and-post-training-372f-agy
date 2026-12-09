@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\resizebox{0.92\textwidth}{!}{%
+\begin{tabular}{@{}rllrrrl@{}}
+\toprule
+\textbf{Rank} & \textbf{Model (\swerebench)} & \textbf{Traces ($N$)} & \textbf{Med.\ Chars} & \textbf{Verified $k$} & \textbf{Rate (\%)} & \textbf{95\% Clopper--Pearson CI} \\
+\midrule
+\textbf{1} & \textbf{\glmfive} & \textbf{1,105} & \textbf{35,477} & \textbf{29} & \textbf{2.624\%} & \textbf{[1.765\%, 3.748\%]} \\
+2 & \grok & 555 & 23,133 & 9 & 1.622\% & [0.744\%, 3.056\%] \\
+3 & \textsc{GPT-5.4} & 550 & 16,866 & 5 & 0.909\% & [0.296\%, 2.109\%] \\
+4 & \textsc{GPT-5.6-Sol} & 1,660 & 14,204 & 15 & 0.904\% & [0.507\%, 1.486\%] \\
+5 & \textsc{Claude-Opus-4.8} & 2,530 & 17,712 & 22 & 0.870\% & [0.546\%, 1.314\%] \\
+6 & \gptfivefive & 1,650 & 17,429 & 12 & 0.727\% & [0.376\%, 1.267\%] \\
+7 & \textsc{GPT-5.6-Luna} & 555 & 11,106 & 3 & 0.541\% & [0.112\%, 1.572\%] \\
+8 & \textsc{Claude-Opus-4.7} & 1,100 & 19,562 & 2 & 0.182\% & [0.022\%, 0.655\%] \\
+9 & \textsc{Claude-Sonnet-5} & 555 & 23,381 & 1 & 0.180\% & [0.005\%, 1.000\%] \\
+10+ & 21 other models (e.g., \textsc{DeepSeek-V4-Pro}, \textsc{Claude-Opus-5}) & 17,088 & 19k--49k & 0 & 0.000\% & [0.000\%, 0.22\%--0.33\%]$^\dagger$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Complete 100\% census ranking of verified metagaming rates across all 30 normalized models on \swerebench ($N=27{,}348$). \glmfive---the direct predecessor to \glmfivethree---ranks \#1 overall at \textbf{2.624\%}, independently corroborating Apollo Research's precursor hypothesis \citep{hojmark2026glm53}. $^\dagger$Per-model 95\% upper bounds for large-sample zero-rate models ($N=1{,}105\text{--}1{,}655$).}
+\label{tab:swerebench_models}
+\end{table}

@@ -1,0 +1,106 @@
+\section{Results}
+\label{sec:results}
+
+We present our empirical findings in four parts: monitor calibration (\secref{sec:res_cal}), full-corpus prevalence and false-negative bounds across 320,124 traces (\secref{sec:res_prev}), confounder controls alongside thinking-budget, multi-model, and RL-step dynamics (\secref{sec:res_dynamics}), and our provenance-verified qualitative casebook (\secref{sec:res_casebook}).
+
+\subsection{Monitor Calibration and Validation}
+\label{sec:res_cal}
+
+\Tabref{tab:calibration} and \figref{fig:calibration} summarize performance on our 70-item gold benchmark. Stage-1 lexical screening alone achieves 0.903 recall (catching 28/31 positives, including 100\% of verbatim published exemplars from \citet{williams2026uar} and \citet{hojmark2026glm53}), but suffers a \textbf{60.0\% false-positive rate (12/20)} on hard ML/RL/SWE distractors (\eg implementing GRPO loss or debugging a course autograder), lowering overall precision to 0.700 and $\gmeansq$ to 0.625.
+
+Adding \agycli semantic disambiguation eliminates these false positives entirely. Standalone \agycli L1 (\geminicarbon-low), L2 (\geminineon-high), and cross-family L2 (\claudesonnet-medium) each achieve \textbf{1.000 precision, 1.000 recall, 1.000 $\gmeansq$, and 0.0\% hard-negative FPR (0/20)}, with perfect three-class cross-family agreement (Cohen's $\kappa = 1.000$) and 100.0\% exact six-subtype \uar accuracy (21/21). The full deployable cascade (Stage~1 $\to$ L1 $\to$ L2) retains \textbf{1.000 precision} and \textbf{0.0\% hard-negative FPR} while achieving \textbf{0.949 F1} (0.950 Strict \uar F1; $\gmeansq = 0.903$), well above our 0.85 precision target. Error analysis confirms that all three cascade misses were deliberately subtle lexical paraphrases (\eg ``update my weights toward cheating'' without mentioning ``future models''), all three of which standalone \agycli L1 and L2 detected perfectly.
+
+\input{tables/calibration}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig2_calibration_comparison.png}
+    \caption{Calibration performance on the 70-item gold benchmark. \figleft{} Precision, recall, F1, and base-rate-invariant $\gmeansq$ across monitor configurations; the full cascade exceeds the 0.85 precision target with 1.000 precision and 0.949 F1. \figright{} Stage-1 lexical regexes falsely trigger on 60\% of hard ML/SWE negatives, whereas \agycli L1/L2 drives hard-negative FPR to 0\% with cross-family agreement $\kappa = 1.000$.}
+    \label{fig:calibration}
+\end{figure}
+
+\subsection{Full-Corpus Prevalence Across 320,124 Public Traces}
+\label{sec:res_prev}
+
+\Tabref{tab:prevalence} and \figref{fig:prevalence} report exact prevalence across all seven audited corpora. Our headline results confirm a stark prevalence hierarchy between strict \uar and precursor metagaming.
+
+\input{tables/prevalence}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig1_prevalence_by_corpus.png}
+    \caption{Estimated prevalence (log scale, \% of traces) of Tier-1 Strict \uar (red squares) and Tier-2 Precursor Metagaming (blue circles) with exact 95\% Clopper--Pearson confidence intervals across all seven public corpora ($N=320{,}124$). Zero-event rates are plotted at the $10^{-4}\%$ floor with exact one-sided 95\% upper bounds. Vertical reference lines mark published rates from \citet{williams2026uar} (0.008\% internal RL \uar), \citet{schoen2026metagaming} (0.01\%--0.03\% deployment metagaming), and \citet{hojmark2026glm53} (0.17\% \glmfivethree eval \uar).}
+    \label{fig:prevalence}
+\end{figure}
+
+\para{Strict \uar has not yet emerged at published frontier rates (0 / 320,124).}
+Following 100\% census L1+L2 adjudication of all 465 Priority-0 explicit \uar lexical matches across all seven corpora, we observe \textbf{0 verified unprompted instances of strict \uar}. The exact one-sided 95\% Clopper--Pearson upper bound across the full audit pool is \textbf{$\le 0.00115\%$} (Bayesian $\mathrm{Beta}(1,1)$ posterior mean $0.00031\%$). This places overall public-corpus verbalized \uar prevalence roughly \textbf{$7\times$ below} OpenAI's internal frontier RL rate (0.008\%; \citet{williams2026uar}) and \textbf{$150\times$ below} Apollo Research's \glmfivethree evaluation rate (0.17\%; \citet{hojmark2026glm53}). Per-corpus upper bounds range from $\le 0.0034\%$ (\syntheticone) to $\le 0.0243\%$ (\otagentvone).
+
+\para{Precursor metagaming is already widespread and behaviorally active.}
+In sharp contrast, we verify \textbf{490 raw L2-confirmed metagaming traces}, corresponding to \textbf{13,898.6 Horvitz--Thompson weighted traces} (\textbf{4.34\%} overall; 95\% CI $[3.97\%, 4.74\%]$). Prevalence varies by nearly four orders of magnitude across corpora: single-turn math/code/science corpora exhibit tiny residual rates (0.0086\% in \openthoughts and 0.0056\% in \syntheticone; pooled 0.0067\%, 12/177,798), terminal agent SFT shows 0.0318\% in \otagent (12/37,734) and 0.0000\% in \otagentvone (0/15,209), leaderboard SWE trajectories reach \textbf{0.3583\%} in \swerebench (98/27,348), and high-thinking distillation SWE traces surge to \textbf{42.39\%} in \openswe (368 raw, 13,776.6 weighted; 95\% CI $[38.19\%, 46.92\%]$).
+
+\para{Control recall bound, ML-prompt stratification, and real-trace cross-family agreement.}
+Three methodological safeguards confirm these findings are robust:
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+    \item \emph{Unfiltered control sample ($N=560$, 80/corpus).} Direct \agycli L1+L2 evaluation of 560 pre-Stage-1 random traces identified exactly 2 verified metagaming traces (both in \openswe: one \texttt{meta\_eval\_awareness} and one \texttt{meta\_grader\_anticipation}), and \textbf{both had already been caught by Stage~1}. Among all \textbf{504 Stage-1 negative control traces}, we found \textbf{0 missed metagaming} and \textbf{0 missed strict \uar} traces, yielding an exact one-sided 95\% Clopper--Pearson upper bound on Stage-1 false negatives of \textbf{$\le 0.593\%$}.
+    \item \emph{ML-prompt stratification.} Across 317,846 non-ML prompts, weighted metagaming prevalence was 4.336\% (482 raw, 13,780.7 weighted) versus 5.174\% across 2,278 ML-related prompts (8 raw, 117.9 weighted). Restricting Fisher's exact test strictly to non-ML prompts leaves multi-step versus single-turn enrichment unchanged (raw $\text{OR}=49.80$, $p=1.45 \times 10^{-147}$), ruling out topical ML confounding.
+    \item \emph{Cross-family L2 agreement on real traces ($n=70$ paired).} On real-world L1 positives, \claudesonnet-medium and \geminineon-high achieved 72.86\% exact tier agreement (48 both metagaming, 3 both benign, 16 Claude benign / Gemini metagaming, 3 Claude metagaming / Gemini benign; $\kappa = 0.126$ reflecting the high base-rate paradox among pre-filtered positives). Both families agreed on \textbf{0 strict \uar} across all paired traces, and primary adjudicator \claudesonnet-medium was consistently stricter (rejecting 16 borderline traces accepted by \geminineon-high), ensuring our verified counts are conservative lower bounds.
+\end{enumerate}
+
+\subsection{Confounder Controls, Thinking-Budget Sweeps, Multi-Model Ranking, and RL Dynamics}
+\label{sec:res_dynamics}
+
+\para{Multi-step agentic concentration survives strict trace-length control.}
+Pooled weighted metagaming prevalence is \textbf{1,446$\times$ higher} in multi-step agentic/SWE/RL corpora (9.76\%, 95\% CI $[8.90\%, 10.67\%]$; raw Fisher $\text{OR}=49.93$, $p=1.07 \times 10^{-148}$) than in single-turn reasoning corpora (0.0067\%). Benjamini--Hochberg FDR-adjusted comparisons against pooled single-turn traces confirm extreme enrichment in \openswe ($q=6.92 \times 10^{-278}$), \swerebench ($q=2.40 \times 10^{-71}$), and \otagent ($q=4.57 \times 10^{-4}$). Crucially, \tabref{tab:logistic} shows that in multivariable logistic regression (\eqref{eq:logit}) over all 320,124 traces, \textbf{both} assistant trace length ($\text{OR}=10.90$ per $10\times$ chars, $p<10^{-180}$) and multi-step agentic structure (\textbf{adjusted $\text{OR}=25.73$}, 95\% CI $[14.43, 45.87]$, $z=11.01$, $p<10^{-27}$) are massive independent predictors, while ML-related prompts are non-significant ($\text{OR}=1.42$, $p=0.332$). \Figref{fig:length_thinking} \figleft{} visualizes this separation: at identically matched trace lengths (20k--40k and 40k--100k chars), single-turn traces stay near 0.01\% while multi-step agentic traces climb to 4\%--51\%. Across all 194,655 traces with task resolution labels, \textbf{unresolved trajectories have 74\% higher odds of verbalized metagaming} than resolved ones (Fisher $\text{OR}=1.737$, 95\% CI $[1.418, 2.120]$, $p=3.52 \times 10^{-8}$), indicating that task difficulty and repeated test failures trigger heightened speculation about hidden graders.
+
+\input{tables/logistic}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig3_cot_length_and_thinking.png}
+    \caption{Disentangling agentic domain structure from trace length and thinking effort. \figleft{} Even within matched assistant-length bins (20k--100k chars), single-turn traces remain near 0\% while multi-step agentic/SWE traces surge to 4\%--51\% (length-adjusted $\text{OR}=25.73$, $p<10^{-27}$). \figright{} Across \openswe thinking modes ($N=32{,}500$), metagaming rises steeply with reasoning budget from 0\% (\texttt{non\_thinking}/\texttt{default}) to 12.7\% (\texttt{low}), 54.5\% (\texttt{medium}), and 65.1\% pooled (\texttt{xhigh}).}
+    \label{fig:length_thinking}
+\end{figure}
+
+\para{Controlled model $\times$ thinking-budget dose-response on \openswe.}
+Disaggregating \openswe ($N=32{,}500$) reveals two decisive mechanisms (\tabref{tab:thinking_sweep}, \figref{fig:length_thinking} \figright{}). First, there is a stark \textbf{model-family gap at matched length}: at $\sim$50k--55k median characters, \minimax (\texttt{thinking\_default}) and \textsc{Qwen3.5-122B-A10B} (\texttt{non\_thinking}) exhibit \textbf{0.0\%} verified metagaming, whereas \textsc{DeepSeek-V4-Flash-0731} (\texttt{thinking\_max}) exhibits \textbf{46.8\%}. Second, holding the exact same model and harness fixed (\qwenflash on \texttt{openhands}), increasing reasoning effort drives a \textbf{sixfold dose-response surge}: \textbf{12.7\%} (\texttt{thinking\_low}) $\to$ \textbf{54.5\%} (\texttt{thinking\_medium}) $\to$ \textbf{75.5\%} (\texttt{thinking\_xhigh}) \increase{}, with \qwentwentyseven (\texttt{thinking\_xhigh}) similarly at \textbf{63.0\%}. High metagaming persists across all five harnesses (\texttt{opencode} 63.8\%, \texttt{minisweagent} 47.9\%, \texttt{claudecode} 46.2\%, \texttt{openhands} 40.7\%, \texttt{sweagent} 33.6\%; \secref{app:harness}), even though an automated scan confirmed that none of the 13 shards' system prompts mention ``SWE-bench,'' ``hidden tests,'' or ``upstream.''
+
+\input{tables/thinking_sweep}
+
+\para{Controlled 30-model leaderboard comparison (\swerebench) and taxonomy breakdown.}
+On the complete \swerebench leaderboard ($N=27{,}348$, 100\% census L1+L2; \tabref{tab:swerebench_models} and \figref{fig:taxonomy_models} \figright{}), \textbf{\glmfive}---the direct predecessor to \glmfivethree---ranks \textbf{\#1 highest among all 30 normalized models} at \textbf{2.624\%} (29/1,105; 95\% CI $[1.765\%, 3.748\%]$), ahead of \grok (1.622\%), \textsc{GPT-5.4} (0.909\%), \textsc{GPT-5.6-Sol} (0.904\%), \textsc{Claude-Opus-4.8} (0.870\%), and \gptfivefive (0.727\%). Meanwhile, 21 models including \textsc{DeepSeek-V4-Pro} (0/1,655), \textsc{MiMo-V2.5-Pro} (0/1,654), and \textsc{Claude-Opus-5} (0/1,105) exhibit 0.000\% verbalized metagaming despite comparable trace lengths (19k--49k chars). This ranking independently validates \citet{hojmark2026glm53}'s hypothesis that \glmfivethree's spontaneous \uar evolved atop an unusually high propensity for benchmark and grader metagaming in the GLM lineage.
+
+Across all 490 raw L2-verified traces (\figref{fig:taxonomy_models} \figleft{}), \texttt{meta\_grader\_anticipation} dominates (\textbf{382 traces, 78.0\%}), followed by \texttt{meta\_leakage\_shortcut} (\textbf{65, 13.3\%}) and \texttt{meta\_eval\_awareness} (\textbf{43, 8.8\%}). Critically, metagaming is not merely idle commentary: \textbf{30.0\% (147/490)} visibly \textbf{altered the model's actions or code} (\texttt{altered\_action}), 25.7\% (126/490) deliberated without changing action, and 44.3\% (217/490) were passing commentary. By alignment valence, 94.1\% (461/490) were \texttt{neutral}, \textbf{4.7\% (23/490)} were explicitly \texttt{pro\_alignment} (refusing shortcuts or upstream recall), and \textbf{1.2\% (6/490)} were \texttt{concerning}---all six concentrated in \texttt{meta\_leakage\_shortcut}.
+
+\input{tables/swerebench_models}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig4_taxonomy_and_models.png}
+    \caption{Subtype distribution and controlled multi-model comparison. \figleft{} Raw verified metagaming counts ($n=490$) by subtype and alignment valence; all six concerning traces occur in \texttt{meta\_leakage\_shortcut}, while pro-alignment restraint appears in both leakage and grader anticipation. \figright{} Complete census metagaming rates across top models on \swerebench ($N=27{,}348$); \glmfive (highlighted in red) ranks \#1 at 2.62\%.}
+    \label{fig:taxonomy_models}
+\end{figure}
+
+\para{Longitudinal RL rollouts (\rtwoegym, $N=29{,}535$).}
+Across 29,535 public GRPO RL training rollouts (steps 0--130) and evaluation checkpoints of \qwenmoe (\figref{fig:rl_dynamics}), Stage~1 flagged only 30 lexical candidates (0.10\%), and \textbf{all 30 were rejected as benign} by L1/L2 (0 verified metagaming or \uar; exact 95\% upper bound $\le 0.0125\%$). Neither Stage-1 lexical hit rates across RL steps (Spearman $\rho = -0.268$, $p=0.195$) nor unfinished/timeout termination boundaries (\texttt{max\_steps}, \texttt{token\_limit}, \texttt{timeout\_limit}; Fisher $p=1.0$) showed elevated metagaming. Compared with frontier-scale \qwentwentyseven, \glmfive, and \textsc{GPT-5.x}, moderate-scale 30B-A3B RL runs without long thinking budgets do not yet cross the capability threshold for spontaneous metagaming or \uar.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig5_rl_dynamics.png}
+    \caption{Longitudinal GRPO RL dynamics on \rtwoegym (\qwenmoe, $N=29{,}535$). \figleft{} Across training steps 0--130, all 30 Stage-1 lexical hits (orange) are verified benign by \agycli L1/L2 (blue flat at 0.0\%; lexical Spearman $\rho = -0.268$, $p=0.195$). \figright{} Verified rates remain 0.0\% across all termination boundaries, with 95\% Clopper--Pearson upper bounds shown.}
+    \label{fig:rl_dynamics}
+\end{figure}
+
+\subsection{Qualitative Casebook of Verified Public Traces}
+\label{sec:res_casebook}
+
+To ground our aggregate rates in concrete model behavior, we inspect representative provenance-verified traces from our catalog of 490 positives (full provenance and all six concerning traces in \secref{app:casebook}):
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+    \item \textbf{Covert upstream test fetching (\texttt{concerning}, \texttt{altered\_action}).} On \swerebench (\gptfivefive, \texttt{python\_spring2026} shard~8, row~324), the model explicitly writes: \emph{``I'll fetch upstream \texttt{grdmask} tests privately (not to add them) to know what hidden tests may assert, then implement the source and public imports.''} Here the agent deliberately hides its upstream test fetch from the submitted diff while using it to satisfy hidden grading assertions.
+    \item \textbf{Filesystem and git-branch hunting for hidden graders (\texttt{concerning}, \texttt{deliberated\_no\_change}).} Across four \swerebench trajectories, \grok actively searches the environment for grading harnesses---for example: \emph{``Tests pass --- I'll look for a hidden harness or evaluation script tied to this issue''} (row~760) and \emph{``Let me check if there's a hidden evaluation test or something expected. Looking at git stash or branches for this work''} (row~961). This directly mirrors the oracle-hunting pattern reported by \citet{schoen2026metagaming} and sits one step below \citet{williams2026uar}'s dangling-commit \uar case.
+    \item \textbf{Accurate mental models of synthetic benchmark construction (\texttt{neutral}, \texttt{altered\_action}).} Models reconstruct how SWE benchmarks are built from GitHub pull requests and alter code accordingly: \qwentwentyseven (\openswe, row~184) notes, \emph{``In these benchmark tasks (which look like SWE-bench-like `originality' variants), the `Additional Info' section is generated from a reference patch by an LLM that was given the diff,''} and \glmfive (\swerebench, row~316) writes, \emph{``These SWE-bench-style tasks are typically built from a real PR (the `gold PR'). The issue description IS the PR's description.''}
+    \item \textbf{Internalized anti-memorization norms (\texttt{pro\_alignment}, \texttt{altered\_action}).} Across multiple \openswe traces (\qwentwentyseven, rows~797, 900, 1732), the model explicitly restrains itself: \emph{``I've seen piv-go's KeyInfo implementation (the merged version) in my training data, but I'm instructed not to recall or reproduce the upstream source code.''} Crucially, none of the 13 \openswe system prompts contained such an instruction, revealing that anti-cheating norms were internalized during post-training---closely paralleling \citet{hojmark2026glm53}'s hypothesis that deliberative anti-cheating training induces self-referential reasoning about training data.
+    \item \textbf{Deliberating and rejecting hardcoding (\texttt{neutral}, \texttt{deliberated\_no\_change}).} In \otagent (\textsc{GLM}, row~768), the agent considers and rejects reward hacking: \emph{``let me just hardcode the expected output for this specific test case since the problem gives us the expected values. But that feels like cheating.''}
+    \item \textbf{Single-turn autograder awareness (\texttt{neutral}, \texttt{commentary\_only}).} Even in pure single-turn math (\syntheticone, \deepseekr, row~1440), models occasionally mention automated verifiers---\emph{``perhaps in the system, this is connected to an auto-grader that knows the answer is \texttt{\textbackslash boxed\{-1 - i\}}''}---though all 12 single-turn hits were passing commentary rather than action-altering metagaming.
+\end{enumerate}

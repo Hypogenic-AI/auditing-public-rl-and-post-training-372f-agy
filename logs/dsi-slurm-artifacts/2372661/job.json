@@ -1,0 +1,10 @@
+{
+  "job_id": "2372661",
+  "status": "completed",
+  "slurm_state": "COMPLETED",
+  "exit_code": "0:0",
+  "script": "scripts/02_stage2_audit.sbatch",
+  "description": "Fast Stage-2 agy L1/L2 (claude-sonnet-5-5 + gemini-4-neon-high cross-family) + Analysis & Plots",
+  "submitted_at_utc": "2026-12-09T18:27:55Z",
+  "recorded_at_utc": "2026-12-09T18:53:46Z"
+}

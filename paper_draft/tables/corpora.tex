@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+\textbf{Corpus} & \textbf{Regime} & \textbf{Traces ($N$)} & \textbf{Med. Chars} & \textbf{Scope and Key Characteristics} \\
+\midrule
+\openthoughts \citep{guha2025openthoughts} & Single-turn & 70,000 & 49,567 & 7 balanced shards (40k math, 20k code, 10k science) \\
+\syntheticone \citep{primeintellect2025synthetic1} & Single-turn & 107,798 & 7,454 & 6 shards; \deepseekr verified CoTs with \texttt{score} \\
+\midrule
+\otagentvone \citep{raoof2026openthoughtsagent} & Multi-step agent & 15,209 & 7,059 & Full corpus; \textsc{GLM-4.6-AWQ} coding/terminal traces \\
+\otagent \citep{raoof2026openthoughtsagent} & Multi-step agent & 37,734 & 19,661 & 4 shards; \textsc{GLM} family on \texttt{terminus-2} harness \\
+\openswe \citep{ahmad2026openswetraces} & Multi-step SWE & 32,500 & 78,234 & 13 shards; 5 harnesses, 5 models, thinking-budget sweeps \\
+\swerebench \citep{nebius2026swerebench} & Multi-step SWE & 27,348 & 23,798 & Complete 46-file leaderboard across 30 normalized models \\
+\rtwoegym \citep{masterzhou2026r2egym} & Agentic RL & 29,535 & 11,944 & 49 shards; \qwenmoe GRPO train steps (0--130) + eval \\
+\midrule
+\textbf{Total Audit Pool} & \textbf{Single + Multi/RL} & \textbf{320,124} & --- & \textbf{177,798 single-turn vs.\ 142,326 multi-step/RL} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Summary of the seven publicly released HuggingFace corpora audited in this study (8.14\,GB across 126 parquet shards). Median character length (\textbf{Med.\ Chars}) measures strictly isolated assistant reasoning and actions, excluding user prompts and tool observations.}
+\label{tab:corpora}
+\end{table}

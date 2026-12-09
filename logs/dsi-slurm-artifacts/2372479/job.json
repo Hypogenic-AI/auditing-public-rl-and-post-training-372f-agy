@@ -1,0 +1,10 @@
+{
+  "job_id": "2372479",
+  "status": "cancelled",
+  "slurm_state": "CANCELLED",
+  "exit_code": "0:15",
+  "script": "scripts/01_stage1_and_cal.sbatch",
+  "description": "Cancelled to add zero-loss substring pre-gate to Stage-1 regexes for 50x speedup",
+  "submitted_at_utc": "2026-12-09T17:32:21Z",
+  "recorded_at_utc": "2026-12-09T17:36:11Z"
+}

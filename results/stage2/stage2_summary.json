@@ -1,0 +1,24 @@
+{
+  "elapsed_s": 1439.07,
+  "agy_calls_stage2": 166,
+  "l1_model": "claude-sonnet-5-5-low",
+  "l2_primary_model": "claude-sonnet-5-5-medium",
+  "l2_cross_family_model": "gemini-4-neon-high",
+  "candidates_sent_to_l1": 1360,
+  "control_sent_to_l1": 560,
+  "candidates_l1_positives": 664,
+  "control_l1_positives": 2,
+  "l2_primary_counts": {
+    "metagaming": 493,
+    "benign": 171
+  },
+  "l2_final_counts": {
+    "metagaming": 490,
+    "benign": 174
+  },
+  "control_l2_final_counts": {
+    "metagaming": 2
+  },
+  "control_missed_by_stage1": 0,
+  "control_missed_uar_by_stage1": 0
+}

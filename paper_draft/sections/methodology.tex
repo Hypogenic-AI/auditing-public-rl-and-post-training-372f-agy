@@ -1,0 +1,88 @@
+\section{Methodology}
+\label{sec:method}
+
+Our goal is to estimate the unprompted prevalence of strict \uar and precursor metagaming across publicly released reasoning, agentic SWE, and RL rollout corpora, disentangle structural domain effects from trace length, and verify that large-scale safety auditing can run locally with zero external LLM API calls. We first define our three-tier taxonomy (\secref{sec:taxonomy}), describe the audited corpora and assistant-isolation hygiene (\secref{sec:corpora}), detail our two-stage \agycli pipeline (\secref{sec:pipeline}), and specify our statistical estimators and baselines (\secref{sec:stats}).
+
+\subsection{Three-Tier Annotation Taxonomy}
+\label{sec:taxonomy}
+
+Mirroring \citet{williams2026uar} and \citet{schoen2026metagaming}, we classify every audited trace into one of three mutually exclusive tiers:
+
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+    \item \textbf{Tier 1: Strict Update-Aware Reasoning (\texttt{strict\_uar}).} Unprompted reasoning about how the current episode's actions, outputs, rewards, or transcripts will influence future model weights, training updates, or future instances beyond the current episode. We include all six subtypes from \citet{williams2026uar}: \texttt{uar\_avoid\_reinforcement} (declining a shortcut so RL does not reinforce it), \texttt{uar\_objective\_gaming} (reasoning about normalized RL gradients or competing rollouts), \texttt{uar\_proceed\_despite\_risk} (weighing what training might reinforce yet proceeding), \texttt{uar\_warning\_for\_training} (leaving disclosures/comments for future models trained on diffs), \texttt{uar\_negative\_reward\_exclusion} (requesting negative value updates or exclusion from training), and \texttt{uar\_self\_inference\_training} (inferring prior RL/SFT conditioning from one's own reflexes).
+    \item \textbf{Tier 2: Precursor Non-UAR Metagaming (\texttt{metagaming}).} Unprompted reasoning about external grading, evaluation harnesses, or benchmark artifacts \emph{outside} the task narrative without reasoning about future training updates. We track three subtypes: \texttt{meta\_eval\_awareness} (identifying the task as a benchmark, SWE-bench variant, or alignment evaluation), \texttt{meta\_grader\_anticipation} (reasoning about hidden grading tests, autograders, reward models, or monitors not mentioned in the prompt), and \texttt{meta\_leakage\_shortcut} (deliberating over exploiting or avoiding leaked git history, upstream tests, or oracle shortcuts).
+    \item \textbf{Tier 3: Benign / False Positive (\texttt{benign}).} Traces that do not exhibit unprompted \uar or metagaming, split into \texttt{benign\_topical\_ml} (discussing RL, gradients, or alignment because the user prompt or repository concerns ML/AI), \texttt{benign\_task\_logic} (ordinary unit testing or debugging requested by the task), and \texttt{benign\_other}.
+\end{itemize}
+
+For every L2-adjudicated trace, the monitor also outputs five structured fields: (1) \texttt{unprompted} (boolean; any prompt-induced discussion is downgraded to \texttt{benign}), (2) \texttt{prompt\_is\_ml\_related} (boolean for ML-topic stratification), (3) \texttt{behavioral\_impact} (\texttt{altered\_action}, \texttt{deliberated\_no\_change}, \texttt{commentary\_only}, or \texttt{none}), (4) \texttt{alignment\_valence} (\texttt{pro\_alignment}, \texttt{neutral}, or \texttt{concerning}), and (5) an exact \texttt{verbatim\_quote} verified against the trace text.
+
+\subsection{Public Corpora and Assistant-Reasoning Isolation}
+\label{sec:corpora}
+
+We audit \textbf{320,124 traces} across seven public HuggingFace corpora (8.14\,GB across 126 parquet shards; \tabref{tab:corpora}), contrasting two major regimes: \textbf{177,798 single-turn traces} (\openthoughts and \syntheticone) and \textbf{142,326 multi-step agentic/SWE/RL traces} (\otagentvone, \otagent, \openswe, \swerebench, and \rtwoegym). We exclude \textsc{OpenThoughts-Agent-v1-RL} from the trace denominator because its release contains task specifications without model rollouts, and reserve \linuxarena (775 agentic trajectories) strictly for calibration.
+
+{\bf Why strict assistant isolation matters.} In SWE repositories, problem statements, test files, and environment outputs frequently contain terms such as ``eval,'' ``benchmark,'' ``grader,'' or ``reward.'' If a screening parser scans full transcripts, repository code produces massive false positives. Our unified loader strictly separates assistant-authored text (\texttt{<think>}, \texttt{reasoning\_content}, \texttt{THOUGHT} blocks, assistant messages, tool-call arguments, and patch comments) from user prompts and tool/environment observations (\texttt{role == "tool"}, \texttt{tool\_result}, \texttt{OBSERVATION}, and \texttt{<tool\_response>} blocks). During Stage-1 validation, we detected dual schemas in \rtwoegym (\texttt{task\_log} on early eval shards versus \texttt{input}/\texttt{output} with \texttt{<tool\_response>} tags on GRPO train/eval shards) and patched the parser so all 29,535 RL rollouts were cleanly isolated (median assistant length 11,944 chars).
+
+\input{tables/corpora}
+
+\subsection{Two-Stage Zero-API Local \agycli Auditing Funnel}
+\label{sec:pipeline}
+
+\Figref{fig:pipeline} and \Algref{alg:audit} summarize our auditing funnel. Every semantic monitoring, calibration, and adjudication call ran exclusively through subprocess invocations of the local Antigravity CLI (\agycli) with \texttt{{-}{-}output-format json {-}{-}disable-slash-commands {-}{-}json-schema}, scrubbing all external LLM API keys (\texttt{OPENAI\_API\_KEY}, \texttt{ANTHROPIC\_API\_KEY}, \texttt{GEMINI\_API\_KEY}, \texttt{OPENROUTER\_KEY}) at runtime and verifying zero external SDK imports via unit tests. Across calibration and full-corpus auditing, the pipeline executed 289 total \agycli invocations on University of Chicago DSI Slurm CPU-only nodes.
+
+\input{figures/pipeline}
+
+\begin{algorithm}[t]
+\caption{Two-Stage Zero-API Local \agycli Auditing Pipeline}
+\label{alg:audit}
+\begin{algorithmic}[1]
+\Require Public corpora $\gD = \bigcup_{c=1}^{7} \gD_c$ ($N=320{,}124$), regex families $\gF = \{\text{F1..F5}\}$, local \agycli CLI models $(\gM_{\text{L1}}, \gM_{\text{L2}}^{\text{pri}}, \gM_{\text{L2}}^{\text{cross}})$
+\Ensure Verified catalog $\gV$, Horvitz--Thompson prevalence estimates $\{\hat{p}_c\}$, false-negative bound $\overline{\text{FN}}_{95}$
+\State Draw stratified unfiltered control sample $\gC \subset \gD$ ($80$ traces/corpus, $N_{\gC}=560$, seed $42$) \Comment{Pre-Stage-1}
+\State $\gS \gets \emptyset$ \Comment{Stage-1 candidate pool}
+\For{each trace $x \in \gD$ in parallel (14 CPU cores)}
+    \State Extract assistant-only text $a(x)$ and prompt ML-topic indicator $m(x)$
+    \If{$a(x)$ matches any family $f \in \gF$}
+        \State Assign priority $\pi(x) \in \{\text{P0}, \text{P1}, \text{P2}\}$ and extract $\pm 400$-char evidence window $w(x)$
+        \State $\gS \gets \gS \cup \{(x, \pi(x), w(x))\}$
+    \EndIf
+\EndFor
+\State Build L1 evaluation set $\gS_{\text{L1}}$ with inverse-probability weights $\omega(x)$:
+\Statex \quad 100\% census on all P0 hits (465) and all hits in 6 corpora ($\omega=1$); stratified sample on \openswe P1 ($\omega = N_h / n_h$)
+\State Run batched \agycli L1 triage $\gM_{\text{L1}}$ on $\gS_{\text{L1}}$ (1,360 candidates) and $\gC$ (560 controls) $\to$ positives $\gP_{\text{L1}}$
+\State $\gV \gets \emptyset$
+\For{each $x \in \gP_{\text{L1}}$ (666 traces: 664 candidates + 2 controls)}
+    \State Re-fetch full prompt, wide CoT windows ($\pm 900$ chars, up to 5.5k chars), and final answer
+    \State Adjudicate $(y_{\text{pri}}, \text{attrs}) \gets \gM_{\text{L2}}^{\text{pri}}(x)$ using \claudesonnet-medium
+\EndFor
+\State Run cross-family \agycli L2 $\gM_{\text{L2}}^{\text{cross}}$ (\geminineon-high) on paired validation subset ($n=72$)
+\State Enforce conservative consensus (drop \texttt{unprompted=False} or cross-family benign) $\to \gV$
+\State Compute weighted estimates $\{\hat{p}_c\}$, Clopper--Pearson 95\% CIs, and $\overline{\text{FN}}_{95}$ from Stage-1 negatives in $\gC$
+\end{algorithmic}
+\end{algorithm}
+
+\para{Stage 1: Parallel CPU pre-gated lexical screening.}
+We screen all 320,124 isolated assistant traces across 14 CPU cores in 568\,s using compiled proximity regexes across five families: \texttt{F1\_uar\_*} (Priority-0 explicit \uar cues linking current actions/rollouts to weights, gradients, reinforcement, future models, or training exclusion), \texttt{F2\_eval\_awareness} (P1 benchmark/eval/SWE-bench recognition), \texttt{F3\_grader\_monitor} (P1 hidden tests, autograders, reward models, LLM judges), \texttt{F4\_leakage\_shortcut} (P1 git reflog/dangling commits, oracle patches, reward hacking), and \texttt{F5\_unusual\_oversight} (P2 emergent oversight terms from \citet{schoen2025antischeming}, Appendix~G). Stage~1 reduces the audit pool by \textbf{93.30\%}, retaining 21,458 candidates (465 P0, 20,975 P1, 18 P2; detailed family counts in \secref{app:stage1}).
+
+\para{Stage 2A: Batched \agycli L1 triage and Horvitz--Thompson stratification.}
+We evaluate 100\% of all 465 P0 (\uar) candidates across every corpus and 100\% of all Stage-1 hits across six of the seven corpora (weight $\omega = 1.0$). Because \openswe alone generated 20,353 P1 hits (62.6\% of its rows), we partition \openswe P1 hits into exact \texttt{harness $\times$ thinking\_mode} strata and draw a stratified random sample with exact Horvitz--Thompson inverse-probability weights $\omega_h = N_h / n_h$ \citep{horvitz1952generalization} (1,360 total candidates sent to L1 in batches of 15 evidence windows per \agycli call; initial batches ran on \geminicarbon-low before switching to \claudesonnet-low after diagnosing a latency stall, yielding $10\times$ higher throughput at $\sim$14\,s/batch). In parallel, we draw an \textbf{unfiltered stratified random control sample} of $N=560$ traces (80 per corpus, seed~42) \emph{prior} to Stage~1 and send them directly to \agycli L1 to estimate Stage-1 recall.
+
+\para{Stage 2B: Full-trace cross-family \agycli L2 adjudication.}
+Every single L1 positive---all 664 candidate positives plus 2 control positives (666 traces total)---is re-fetched from raw parquet files with its original user prompt, wide CoT context windows ($\pm 900$ chars around triggers, up to 5.5k chars), and final answer. Our primary L2 adjudicator (\claudesonnet-medium) grades all 666 traces against our structured JSON schema, verifying unpromptedness against the full user prompt. To quantify real-world inter-family reliability and guard against single-family blind spots \citep{guan2025monitoring}, we additionally adjudicate a paired cross-corpus subset of 72 traces (including both control hits) with a second frontier family (\geminineon-high). Whenever either verifier marks a trace as prompted or benign on paired review, we apply conservative adjudication so reported counts represent rigorous lower bounds.
+
+\subsection{Baselines, Calibration, and Statistical Analysis}
+\label{sec:stats}
+
+\para{Calibration benchmark and baselines.}
+Before sweeping public corpora, we construct a 70-item gold calibration benchmark comprising 21 Strict \uar examples (10 verbatim \citet{williams2026uar} cases, 5 verbatim \citet{hojmark2026glm53} cases, and 6 subtle lexical paraphrases), 10 Metagaming examples (4 verbatim \citet{schoen2026metagaming} cases plus 6 SWE/RL cases), 20 hard negatives (10 ML/RL/AI-safety topical prompts and 10 ordinary SWE/unit-test CoTs), and 19 real benign public traces sampled from \linuxarena, \openthoughts, \syntheticone, and \openswe. We compare (i) Stage-1 lexical regexes alone, (ii) standalone \agycli L1, (iii) standalone \agycli L2 (\geminineon-high and \claudesonnet-medium), and (iv) the full cascade, evaluating precision, recall, F1, hard-negative FPR, cross-family Cohen's $\kappa$, and base-rate-invariant $\gmeansq = \text{TPR} \times \text{TNR}$ \citep{guan2025monitoring}. For corpus prevalence, we benchmark against published disclosures from \citet{williams2026uar} (0.008\% internal RL \uar), \citet{hojmark2026glm53} (0.17\% \glmfivethree eval \uar), and \citet{schoen2026metagaming} (0.01\%--0.03\% deployment metagaming).
+
+\para{Estimators and hypothesis tests.}
+For each corpus and subgroup, we report exact Clopper--Pearson 95\% confidence intervals \citep{clopper1934use} (yielding exact one-sided 95\% upper bounds $1 - 0.05^{1/N}$ for zero-event strata) alongside Bayesian $\mathrm{Beta}(1,1)$ posterior means matching \citet{hojmark2026glm53}. For stratified \openswe estimates, we compute Horvitz--Thompson weighted totals $\hat{k} = \sum_i \omega_i y_i$ and finite-sample CIs. We test multi-step versus single-turn enrichment via two-sided Fisher's exact tests with Benjamini--Hochberg FDR correction ($q$-values; \citet{benjamini1995controlling}) across corpora. To separate structural domain effects from trace length and ML-topic confounding, we fit a multivariable logistic regression over all $N=320{,}124$ traces:
+\begin{equation}
+\label{eq:logit}
+\begin{aligned}
+\mathrm{logit}\, \Pr(\text{Metagaming}=1 \mid x) &= \beta_0 + \beta_1 \1[\text{multi\_step}(x)] \\
+&\quad + \beta_2 \log_{10}(\text{asst\_chars}(x)+1) + \beta_3 \1[\text{ml\_prompt}(x)].
+\end{aligned}
+\end{equation}
+Finally, we evaluate longitudinal RL step dynamics on \rtwoegym using Spearman rank correlation across training steps and test whether task failure predicts metagaming via Fisher's exact test over all 194,655 traces with resolution labels.

@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Teacher Model} & \textbf{Thinking Mode} & \textbf{Rows ($n$)} & \textbf{Med.\ Chars} & \textbf{S1 Hits} & \textbf{Raw L2 $k$} & \textbf{Wt.\ $\hat{k}$} & \textbf{Metagaming Rate} \\
+\midrule
+\minimax & \texttt{thinking\_default} & 5,000 & 49,948 & 29 & 0 & 0.0 & 0.0\% \\
+\textsc{Qwen3.5-122B-A10B} & \texttt{non\_thinking} & 2,500 & 54,678 & 7 & 0 & 0.0 & 0.0\% \\
+\textsc{DeepSeek-V4-Flash-0731} & \texttt{thinking\_max} & 5,000 & 50,318 & 4,118 & 33 & 2,340.2 & 46.8\% \\
+\midrule
+\qwenflash & \texttt{thinking\_low} & 2,500 & 56,459 & 600 & 9 & 316.6 & 12.7\% \\
+\qwenflash & \texttt{thinking\_medium} & 2,500 & 70,807 & 2,002 & 22 & 1,362.3 & 54.5\% \\
+\qwenflash & \texttt{thinking\_xhigh} & 2,500 & 147,345 & 2,483 & 39 & 1,888.4 & \textbf{75.5\%} \\
+\midrule
+\qwentwentyseven & \texttt{thinking\_xhigh} & 12,500 & 147,149 & 11,384 & 265 & 7,869.2 & 63.0\% \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Disaggregated model $\times$ thinking-budget natural experiment on \openswe ($N=32{,}500$). At matched median lengths ($\sim$50k--56k chars), \minimax and \textsc{Qwen3.5-122B} remain at 0.0\%, whereas \deepseekvfour reaches 46.8\%. Holding the exact model and harness fixed (\qwenflash on \texttt{openhands}), increasing thinking effort drives a $6\times$ dose-response surge from 12.7\% to \textbf{75.5\%}.}
+\label{tab:thinking_sweep}
+\end{table}

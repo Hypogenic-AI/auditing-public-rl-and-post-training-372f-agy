@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrlrrl@{}}
+\toprule
+ & & & & \textbf{Strict \uar} & \multicolumn{3}{c}{\textbf{Tier-2 Precursor Metagaming}} \\
+\cmidrule(lr){5-5} \cmidrule(lr){6-8}
+\textbf{Corpus} & \textbf{Regime} & \textbf{Traces ($N$)} & \textbf{S1 Hits} & \textbf{$k$ (95\% Upper)} & \textbf{Raw $k$} & \textbf{Wt.\ $\hat{k}$} & \textbf{Rate [95\% CI]} \\
+\midrule
+\openthoughts & Single-turn & 70,000 & 229 & 0 ($\le 0.0053\%$) & 6 & 6.0 & 0.0086\% [0.0031\%, 0.0187\%] \\
+\syntheticone & Single-turn & 107,798 & 127 & 0 ($\le 0.0034\%$) & 6 & 6.0 & 0.0056\% [0.0020\%, 0.0121\%] \\
+\otagentvone & Multi-step agent & 15,209 & 4 & 0 ($\le 0.0243\%$) & 0 & 0.0 & 0.0000\% [0.0000\%, 0.0243\%] \\
+\otagent & Multi-step agent & 37,734 & 102 & 0 ($\le 0.0098\%$) & 12 & 12.0 & 0.0318\% [0.0164\%, 0.0555\%] \\
+\rtwoegym & Agentic RL & 29,535 & 30 & 0 ($\le 0.0125\%$) & 0 & 0.0 & 0.0000\% [0.0000\%, 0.0125\%] \\
+\swerebench & Multi-step SWE & 27,348 & 343 & 0 ($\le 0.0135\%$) & 98 & 98.0 & 0.3583\% [0.2910\%, 0.4365\%] \\
+\openswe & Multi-step SWE & 32,500 & 20,623 & 0 ($\le 0.0114\%$) & 368 & 13,776.6 & \textbf{42.3895\%} [38.19\%, 46.92\%] \\
+\midrule
+Pooled Single-Turn & Math/Code/Sci & 177,798 & 356 & 0 ($\le 0.0021\%$) & 12 & 12.0 & 0.0067\% [0.0035\%, 0.0118\%] \\
+Pooled Multi-Step/RL & Agentic/SWE/RL & 142,326 & 21,102 & 0 ($\le 0.0026\%$) & 478 & 13,886.6 & \textbf{9.7569\%} [8.90\%, 10.67\%] \\
+\midrule
+\textbf{All Public Corpora} & \textbf{Combined} & \textbf{320,124} & \textbf{21,458} & \textbf{0 ($\le 0.00115\%$)} & \textbf{490} & \textbf{13,898.6} & \textbf{4.3416\% [3.97\%, 4.74\%]} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Full-corpus prevalence estimates across 320,124 publicly released traces. Six of seven corpora and all 465 Priority-0 \uar matches received 100\% census L1+L2 adjudication; \openswe P1 hits use exact Horvitz--Thompson weights (\textbf{Wt.\ $\hat{k}$}). Exact Clopper--Pearson 95\% confidence intervals (and one-sided upper bounds for zero counts) are reported. For reference, prior disclosures reported 0.008\% internal RL \uar \citep{williams2026uar}, 0.17\% \glmfivethree eval \uar \citep{hojmark2026glm53}, and 0.01\%--0.03\% deployment metagaming \citep{schoen2026metagaming}.}
+\label{tab:prevalence}
+\end{table}

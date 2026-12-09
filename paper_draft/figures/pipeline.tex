@@ -1,0 +1,48 @@
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.55cm,
+    box/.style={
+        rectangle, rounded corners=4pt, draw=black!75, thick,
+        align=center, font=\footnotesize, minimum height=1.45cm, inner sep=6pt
+    },
+    inputbox/.style={box, fill=blue!7},
+    stage1box/.style={box, fill=orange!10},
+    l1box/.style={box, fill=teal!10},
+    l2box/.style={box, fill=purple!10},
+    ctrlbox/.style={box, fill=gray!12, dashed, minimum height=1.1cm},
+    outbox/.style={box, fill=green!10},
+    arrow/.style={-{Stealth[length=2.4mm]}, thick, draw=black!75},
+    darrow/.style={-{Stealth[length=2.4mm]}, thick, dashed, draw=black!60}
+]
+
+% Row 1: Main pipeline (explicit line breaks prevent awkward hyphenation)
+\node[inputbox] (corp) {\textbf{7 Public Corpora}\\320,124 traces\\(177.8k single-turn,\\142.3k agentic/RL)};
+
+\node[stage1box, right=of corp] (s1) {\textbf{Stage 1: CPU Screen}\\Assistant-only isolation\\5 regex families (P0--P2)\\21,458 hits (93.3\% cut)};
+
+\node[l1box, right=of s1] (l1) {\textbf{Stage 2A: \agycli L1}\\100\% census P0 (465) \&\\6 corpora + HT strata\\1,360 batched $\to$ 664 pos};
+
+\node[l2box, right=of l1] (l2) {\textbf{Stage 2B: \agycli L2}\\Full-trace adjudication\\666 primary (\textsc{Sonnet-5.5})\\+ 72 paired (\textsc{Neon-High})};
+
+\node[outbox, right=of l2] (out) {\textbf{Verified Audit}\\0 Strict \uar ($\le$0.0012\%)\\490 raw / 13,899 wt\\Metagaming (4.34\%)};
+
+% Row 2: Unfiltered Control Branch
+\node[ctrlbox, below=0.6cm of l1] (ctrl) {\textbf{Unfiltered Stratified Control Branch} ($N=560$, 80/corpus, drawn pre-Stage-1)\\Direct \agycli L1 + L2 $\to$ 2 verified positives (both Stage-1 caught); 0/504 Stage-1 FN ($\le$0.59\% 95\% bound)};
+
+% Arrows
+\draw[arrow] (corp) -- (s1);
+\draw[arrow] (s1) -- (l1);
+\draw[arrow] (l1) -- (l2);
+\draw[arrow] (l2) -- (out);
+
+% Control arrows
+\draw[darrow] (corp.south) |- (ctrl.west);
+\draw[darrow] (ctrl.east) -| (l2.south);
+
+\end{tikzpicture}%
+}
+\caption{Overview of our zero-API, two-stage local \agycli auditing pipeline across 320,124 publicly released reasoning, agentic SWE, and RL traces. \emph{Top}: Assistant reasoning is isolated from prompts and tool outputs before parallel CPU regex screening (Stage~1), batched \agycli L1 triage with 100\% census on all Priority-0 \uar hits and six corpora plus Horvitz--Thompson stratified sampling on \openswe P1 hits (Stage~2A), and full-trace cross-family \agycli L2 adjudication (Stage~2B). \emph{Bottom}: An unfiltered random control sample ($N=560$) bypasses Stage~1 to bound lexical false negatives ($\le 0.59\%$ at 95\% confidence).}
+\label{fig:pipeline}
+\end{figure}

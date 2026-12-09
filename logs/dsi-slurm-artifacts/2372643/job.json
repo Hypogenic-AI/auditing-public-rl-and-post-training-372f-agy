@@ -1,0 +1,10 @@
+{
+  "job_id": "2372643",
+  "status": "cancelled",
+  "slurm_state": "CANCELLED",
+  "exit_code": "0:0",
+  "script": "scripts/02_stage2_audit.sbatch",
+  "description": "Cancelled pending duplicate while 2372640 runs solo cleanly",
+  "submitted_at_utc": "2026-12-09T18:19:41Z",
+  "recorded_at_utc": "2026-12-09T18:20:22Z"
+}

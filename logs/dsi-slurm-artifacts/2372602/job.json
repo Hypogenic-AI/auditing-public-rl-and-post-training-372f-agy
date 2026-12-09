@@ -1,0 +1,10 @@
+{
+  "job_id": "2372602",
+  "status": "cancelled",
+  "slurm_state": "CANCELLED",
+  "exit_code": "0:15",
+  "script": "scripts/02_stage2_audit.sbatch",
+  "description": "Cancelled after diagnosing gemini-4-carbon-low backend stall; switching L1 to gemini-4-hydrogen-low",
+  "submitted_at_utc": "2026-12-09T18:06:57Z",
+  "recorded_at_utc": "2026-12-09T18:15:30Z"
+}

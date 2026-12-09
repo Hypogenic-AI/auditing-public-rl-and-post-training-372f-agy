@@ -1,0 +1,10 @@
+{
+  "job_id": "2372581",
+  "status": "cancelled",
+  "slurm_state": "CANCELLED by 19708",
+  "exit_code": "0:0",
+  "script": "scripts/02_stage2_audit.sbatch",
+  "description": "Patch R2E-Gym Stage-1 + Stage-2 agy L1 batched triage + control audit + cross-family L2",
+  "submitted_at_utc": "2026-12-09T18:00:44Z",
+  "recorded_at_utc": "2026-12-09T18:06:50Z"
+}

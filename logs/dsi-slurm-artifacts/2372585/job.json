@@ -1,0 +1,10 @@
+{
+  "job_id": "2372585",
+  "status": "cancelled",
+  "slurm_state": "CANCELLED",
+  "exit_code": "0:15",
+  "script": "scripts/02_stage2_audit.sbatch",
+  "description": "Cancelled duplicate/high-concurrency Stage-2 job to prevent agy CLI lock contention",
+  "submitted_at_utc": "2026-12-09T18:00:00Z",
+  "recorded_at_utc": "2026-12-09T18:06:42Z"
+}

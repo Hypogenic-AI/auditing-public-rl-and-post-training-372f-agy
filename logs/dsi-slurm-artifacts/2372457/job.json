@@ -1,0 +1,10 @@
+{
+  "job_id": "2372457",
+  "status": "completed",
+  "slurm_state": "COMPLETED",
+  "exit_code": "0:0",
+  "script": "scripts/00_smoke_check.sbatch",
+  "description": "Compute-node agy CLI verification and dataset schema inspection",
+  "submitted_at_utc": "2026-12-09T17:24:40Z",
+  "recorded_at_utc": "2026-12-09T17:26:16Z"
+}

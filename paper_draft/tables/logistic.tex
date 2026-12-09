@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\resizebox{0.92\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Predictor} & \textbf{Coef.\ ($\beta$)} & \textbf{SE} & \textbf{Adjusted OR [95\% CI]} & \textbf{$z$-stat} & \textbf{$p$-value} \\
+\midrule
+\texttt{is\_multi\_step} (Agentic/SWE vs.\ Single-Turn) & $+3.2475$ & 0.2950 & \textbf{25.73} [14.43, 45.87] & 11.01 & $<10^{-27}$ \\
+$\log_{10}(\text{assistant\_chars}+1)$ (per $10\times$ length) & $+2.3888$ & 0.0816 & \textbf{10.90} [9.29, 12.79] & 29.26 & $<10^{-180}$ \\
+\texttt{prompt\_is\_ml\_related} & $+0.3483$ & 0.3592 & 1.42 [0.70, 2.86] & 0.97 & 0.332 (n.s.) \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Multivariable logistic regression over all $N=320{,}124$ public traces predicting verified metagaming (490 raw L2 positives). Multi-step agentic/SWE structure remains a massive independent predictor ($\text{OR}=25.73$) after controlling for assistant trace length and ML-related prompts.}
+\label{tab:logistic}
+\end{table}

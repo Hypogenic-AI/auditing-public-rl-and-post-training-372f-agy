@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Monitor Configuration} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & $\gmeansq$ & \textbf{Strict \uar F1} & \textbf{Hard Neg.\ FPR ($n=20$)} \\
+\midrule
+Stage-1 Lexical Regex Only & 0.700 & 0.903 & 0.789 & 0.625 & 0.837 & 60.0\% (12/20) \\
+\agycli L1 (\geminicarbon-low) & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{0.0\% (0/20)} \\
+\agycli L2 (\geminineon-high) & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{0.0\% (0/20)} \\
+\agycli L2 (\claudesonnet-med) & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{0.0\% (0/20)} \\
+\midrule
+\textbf{Full Cascade (Stage-1 $\to$ L1 $\to$ L2)} & \textbf{1.000} & 0.903 & 0.949 & 0.903 & 0.950 & \textbf{0.0\% (0/20)} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Calibration performance on our 70-item gold benchmark (21 Strict \uar, 10 Metagaming, 20 hard ML/SWE distractors, 19 benign public traces). Precision, Recall, F1, and base-rate-invariant $\gmeansq = \text{TPR} \times \text{TNR}$ evaluate combined \uar/metagaming detection. Adding \agycli semantic disambiguation reduces hard-negative FPR from 60.0\% to 0.0\% \decrease{} with perfect cross-family agreement ($\kappa = 1.000$) and 100\% exact 6-subtype \uar accuracy. Best values in \textbf{bold}.}
+\label{tab:calibration}
+\end{table}
